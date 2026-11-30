@@ -1,0 +1,19 @@
+[package]
+name = "nixmo-loader"
+version = "0.1.0"
+edition = "2024"
+license = "LGPL-2.1-only"
+description = "A kexec boot loader for NixMo phones"
+
+[dependencies]
+libc = "0.2"
+# The largest raster the crate has (32 px), regular and bold; the UI scales it.
+noto-sans-mono-bitmap = { version = "0.4", default-features = false, features = ["size_32", "regular", "bold", "unicode-basic-latin"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

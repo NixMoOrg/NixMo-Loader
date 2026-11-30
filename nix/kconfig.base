@@ -1,0 +1,71 @@
+# What nixmo-loader needs from any loader kernel. Applied to allnoconfig
+# together with the device's fragment (SoC clocks, storage, keys, USB, ...).
+# mkLoaderKernel fails the build if any =y here doesn't survive.
+#
+# No modules: everything the loader uses is built in, and nothing else is,
+# so the generation it boots finds the hardware as the bootloader left it.
+
+# Running /init from the initramfs
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_RD_GZIP=y
+CONFIG_BINFMT_ELF=y
+CONFIG_DEVTMPFS=y
+CONFIG_TMPFS=y
+CONFIG_PROC_FS=y
+CONFIG_SYSFS=y
+CONFIG_FUTEX=y
+CONFIG_EPOLL=y
+CONFIG_MULTIUSER=y
+CONFIG_PRINTK=y
+CONFIG_PRINTK_TIME=y
+
+# kexec (arm64 offlines the other CPUs, which needs PM_SLEEP_SMP)
+CONFIG_SMP=y
+CONFIG_PM=y
+CONFIG_SUSPEND=y
+CONFIG_HOTPLUG_CPU=y
+CONFIG_KEXEC=y
+
+# The root filesystem (read-only, GPT partition by name)
+CONFIG_BLOCK=y
+CONFIG_PARTITION_ADVANCED=y
+CONFIG_EFI_PARTITION=y
+CONFIG_SCSI=y
+CONFIG_BLK_DEV_SD=y
+CONFIG_EXT4_FS=y
+
+# The screen: the framebuffer the bootloader set up. No fbcon: the loader
+# draws the whole screen itself.
+CONFIG_FB=y
+CONFIG_FB_DEVICE=y
+CONFIG_FB_SIMPLE=y
+# CONFIG_FRAMEBUFFER_CONSOLE is not set
+
+# Keys
+CONFIG_INPUT=y
+CONFIG_INPUT_EVDEV=y
+CONFIG_INPUT_KEYBOARD=y
+CONFIG_KEYBOARD_GPIO=y
+CONFIG_GPIOLIB=y
+
+# USB serial console (configfs ACM gadget)
+CONFIG_TTY=y
+CONFIG_USB_SUPPORT=y
+CONFIG_USB_GADGET=y
+CONFIG_CONFIGFS_FS=y
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_ACM=y
+
+# Battery (charging screen), firmware for the DSP that reports it
+CONFIG_POWER_SUPPLY=y
+CONFIG_FW_LOADER=y
+# NixOS compresses firmware (zstd, or xz on older setups)
+CONFIG_FW_LOADER_COMPRESS=y
+CONFIG_FW_LOADER_COMPRESS_ZSTD=y
+CONFIG_FW_LOADER_COMPRESS_XZ=y
+
+# Logs that survive a reset into the next boot (ramoops in the DT)
+CONFIG_MISC_FILESYSTEMS=y
+CONFIG_PSTORE=y
+CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_RAM=y
